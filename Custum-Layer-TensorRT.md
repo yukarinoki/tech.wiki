@@ -59,7 +59,7 @@ REGISTER_TENSORRT_PLUGIN(HardmaxPluginCreator);
 
 ## TensorRTがCustom Layerを探索する
 
-`C++`で以下のようなパラメータを設定すると、ONNXの`op_type == "CustomHardmax"`のレイヤーがこのpluginを使ってengine化される
+`C++`で以下のパラメータを設定すると、ONNXの`op_type == "CustomHardmax"`のレイヤーがこのpluginを使ってengine化される
 ```cpp
 REGISTER_TENSORRT_PLUGIN(HardmaxPluginCreator);
 
