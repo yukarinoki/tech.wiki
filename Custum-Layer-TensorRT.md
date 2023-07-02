@@ -47,7 +47,7 @@ def load_plugin_lib():
 ```
 
 `REGISTER_TENSORRT_PLUGIN`がloadの瞬間に実行されて、REGISTERされる
-### Hargmax.cpp
+### Hardmax.cpp
 ```c++
 // Static class fields initialization
 PluginFieldCollection HardmaxPluginCreator::mFC{};
