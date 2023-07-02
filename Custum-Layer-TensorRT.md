@@ -19,3 +19,39 @@ def _do_graph_surgery(raw_model_path, trt_model_path):
     graph.cleanup().toposort()
     onnx.save(gs.export_onnx(graph), trt_model_path)
 ```
+
+# Plugin(Custom Layer)の登録
+`main`で`.so`をロードするだけで登録される。
+```python
+def main():
+    # Load the shared object file containing the Hardmax plugin implementation.
+    # By doing this, you will also register the Hardmax plugin with the TensorRT
+    # PluginRegistry through use of the macro REGISTER_TENSORRT_PLUGIN present
+    # in the plugin implementation. Refer to plugin/customHardmaxPlugin.cpp for more details.
+    load_plugin_lib()
+```
+
+```python
+import os
+import ctypes
+
+WORKING_DIR = os.environ.get("TRT_WORKING_DIR") or os.path.dirname(os.path.realpath(__file__))
+HARDMAX_PLUGIN_LIBRARY_NAME = "libcustomHardmaxPlugin.so"
+HARDMAX_PLUGIN_LIBRARY = [os.path.join(WORKING_DIR, "build", HARDMAX_PLUGIN_LIBRARY_NAME)]
+
+def load_plugin_lib():
+    for plugin_lib in HARDMAX_PLUGIN_LIBRARY:
+        if os.path.isfile(plugin_lib):
+             ctypes.CDLL(plugin_lib, winmode=0)
+             return
+```
+
+`REGISTER_TENSORRT_PLUGIN`がloadの瞬間に実行されて、REGISTERされる
+### Hargmax.cpp
+```c++
+// Static class fields initialization
+PluginFieldCollection HardmaxPluginCreator::mFC{};
+std::vector<PluginField> HardmaxPluginCreator::mPluginAttributes;
+
+REGISTER_TENSORRT_PLUGIN(HardmaxPluginCreator);
+```
