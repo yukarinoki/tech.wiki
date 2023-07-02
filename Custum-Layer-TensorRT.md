@@ -1,4 +1,4 @@
-# ONNXの書き換え
+## ONNXの書き換え
 `onnx-graphsurgeon`を使って`op_type`をrenameする
 ``` python
 import onnx_graphsurgeon as gs
@@ -20,7 +20,7 @@ def _do_graph_surgery(raw_model_path, trt_model_path):
     onnx.save(gs.export_onnx(graph), trt_model_path)
 ```
 
-# Plugin(Custom Layer)の登録
+## Plugin(Custom Layer)の登録
 `main`で`.so`をロードするだけで登録される。
 ```python
 def main():
@@ -55,4 +55,27 @@ PluginFieldCollection HardmaxPluginCreator::mFC{};
 std::vector<PluginField> HardmaxPluginCreator::mPluginAttributes;
 
 REGISTER_TENSORRT_PLUGIN(HardmaxPluginCreator);
+```
+
+## TensorRTがCustom Layerを探索する
+
+`C++`で以下のようなパラメータを設定すると、ONNXの`op_type == "CustomHardmax"`のレイヤーがこのpluginを使ってengine化される
+```cpp
+REGISTER_TENSORRT_PLUGIN(HardmaxPluginCreator);
+
+namespace
+{
+constexpr char const* kHARDMAX_NAME{"CustomHardmax"};
+constexpr char const* kHARDMAX_VERSION{"1"};
+} // namespace
+
+char const* HardmaxPlugin::getPluginType() const noexcept
+{
+    return kHARDMAX_NAME;
+}
+
+char const* HardmaxPlugin::getPluginVersion() const noexcept
+{
+    return kHARDMAX_VERSION;
+}
 ```
